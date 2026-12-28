@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROSEG — Painel de Rotinas | Departamento Pessoal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a2540;
+      --navy-mid: #1a3a5c;
+      --blue: #1e6bb8;
+      --blue-light: #3b8dd4;
+      --green: #1a7a4c;
+      --green-bg: rgba(26, 122, 76, 0.12);
+      --red: #c0392b;
+      --red-bg: rgba(192, 57, 43, 0.12);
+      --orange: #d68910;
+      --orange-bg: rgba(214, 137, 16, 0.14);
+      --yellow: #b7950b;
+      --yellow-bg: rgba(183, 149, 11, 0.14);
+      --gray: #7f8c9b;
+      --gray-bg: rgba(127, 140, 155, 0.12);
+      --bg: #f0f4f9;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #5a6a7a;
+      --border: #d4dce8;
+      --shadow: 0 2px 10px rgba(10, 37, 64, 0.07);
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --navy: #e2ecf6;
+      --navy-mid: #c5d4e8;
+      --blue: #4da3e8;
+      --blue-light: #6bb8f0;
+      --green: #3dba7a;
+      --green-bg: rgba(61, 186, 122, 0.15);
+      --red: #e74c3c;
+      --red-bg: rgba(231, 76, 60, 0.15);
+      --orange: #f0a030;
+      --orange-bg: rgba(240, 160, 48, 0.15);
+      --yellow: #d4b00a;
+      --yellow-bg: rgba(212, 176, 10, 0.15);
+      --gray: #9aabbc;
+      --gray-bg: rgba(154, 171, 188, 0.12);
+      --bg: #0c1420;
+      --card: #152030;
+      --text: #e6eef6;
+      --text-muted: #8a9bb0;
+      --border: #2a3a4e;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 0 1.15rem 2rem; }
+
+    header {
+      background: linear-gradient(135deg, #0a2540 0%, #1a3a5c 100%);
+      color: #fff;
+      padding: 1.15rem 0;
+      box-shadow: 0 4px 18px rgba(10, 37, 64, 0.28);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    [data-theme="dark"] header {
+      background: linear-gradient(135deg, #081220 0%, #122030 100%);
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.03em; }
+    .brand .title { font-size: 1rem; font-weight: 500; opacity: 0.95; margin-top: 0.1rem; }
+    .brand .subtitle { font-size: 0.78rem; opacity: 0.7; }
+    .header-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.95rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-light); }
+    .btn-secondary { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.24); }
+    .btn-icon { padding: 0.48rem 0.65rem; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.9rem;
+      margin: 1.35rem 0;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .kpi-value { color: var(--blue-light); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.red { color: var(--red); }
+    .kpi-value.orange { color: var(--orange); }
+    .kpi-value.gray { color: var(--gray); }
+
+    .persons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 800px) {
+      .persons { grid-template-columns: 1fr; }
+    }
+    .person-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .person-header {
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(10,37,64,0.04), transparent);
+    }
+    [data-theme="dark"] .person-header {
+      background: linear-gradient(90deg, rgba(77,163,232,0.08), transparent);
+    }
+    .person-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .person-name { color: var(--blue-light); }
+    .person-pct {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .person-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      padding: 0.9rem 1.2rem;
+    }
+    .person-stat { text-align: center; }
+    .person-stat .ps-val { font-size: 1.2rem; font-weight: 700; }
+    .person-stat .ps-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .progress-bar-wrap { padding: 0 1.2rem 1rem; }
+    .progress-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--green), #2d9b6a);
+      transition: width 0.5s ease;
+    }
+    .person-list {
+      max-height: 280px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+    .person-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .person-task:last-child { border-bottom: none; }
+    .person-task.done { opacity: 0.55; }
+    .person-task .pt-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+    }
+    .person-task.done .pt-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .person-task .pt-body { flex: 1; min-width: 0; }
+    .person-task .pt-desc {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .person-task .pt-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+    .status-dot-sm {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.3rem;
+      vertical-align: middle;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.35rem;
+    }
+    .chart-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .chart-card h3 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .chart-card h3 { color: var(--blue-light); }
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .donut-svg { width: 140px; height: 140px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.8rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .bar-chart { display: flex; flex-direction: column; gap: 0.5rem; }
+    .bar-row { display: flex; align-items: center; gap: 0.55rem; }
+    .bar-label {
+      width: 110px;
+      min-width: 110px;
+      font-size: 0.75rem;
+      text-align: right;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      flex: 1;
+      height: 18px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+      min-width: 2px;
+    }
+    .bar-value { font-size: 0.75rem; font-weight: 600; min-width: 40px; }
+
+    .filters {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: flex-end;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex: 1;
+      min-width: 140px;
+    }
+    .filter-group label {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .filter-group input,
+    .filter-group select {
+      padding: 0.48rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .filter-group input:focus,
+    .filter-group select:focus { border-color: var(--blue); }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .chip {
+      padding: 0.35rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--blue); color: var(--blue); }
+    .chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .filter-clear {
+      padding: 0.48rem 0.9rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .filter-clear:hover { background: var(--border); }
+
+    .table-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 1.35rem;
+    }
+    .table-header {
+      padding: 0.9rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .table-header h2 { color: var(--blue-light); }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    thead th {
+      background: var(--bg);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { color: var(--blue); }
+    tbody td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr { transition: background 0.12s; cursor: pointer; }
+    tbody tr:hover { background: rgba(30, 107, 184, 0.05); }
+    [data-theme="dark"] tbody tr:hover { background: rgba(77, 163, 232, 0.08); }
+    tbody tr.done-row { opacity: 0.6; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-done { background: var(--green-bg); color: var(--green); }
+    .badge-overdue { background: var(--red-bg); color: var(--red); }
+    .badge-soon { background: var(--orange-bg); color: var(--orange); }
+    .badge-ok { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-nodate { background: var(--gray-bg); color: var(--gray); }
+    .check-visual {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #fff;
+    }
+    .check-visual.checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.28);
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .modal-header h2 { color: var(--blue-light); }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 1.15rem 1.35rem; }
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      gap: 1rem;
+    }
+    .modal-row:last-child { border-bottom: none; }
+    .modal-row .mr-label { color: var(--text-muted); font-size: 0.75rem; flex-shrink: 0; }
+    .modal-row .mr-val { font-weight: 500; text-align: right; }
+
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1.15rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.3rem;
+    }
+    .status-dot.ok { background: var(--green); }
+    .status-dot.err { background: var(--red); }
+    .status-dot.sync { background: var(--orange); animation: pulse 1s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .footer-left, .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .footer-error { color: var(--red); font-weight: 500; }
+
+    @media print {
+      header .header-actions,
+      .filters,
+      footer,
+      .modal-overlay { display: none !important; }
+      header {
+        position: static;
+        background: #0a2540 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body { background: #fff; color: #000; }
+      .kpi, .chart-card, .table-card, .person-card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+        break-inside: avoid;
+      }
+      .container { max-width: 100%; padding: 0; }
+      .person-list { max-height: none; }
+    }
+
+    @media (max-width: 600px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .person-stats { grid-template-columns: repeat(2, 1fr); }
+      .brand h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>PROSEG</h1>
+        <div class="title">PAINEL DE ROTINAS – DEPARTAMENTO PESSOAL</div>
+        <div class="subtitle">Gestão de atividades e acompanhamento de prazos</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnRefresh" title="Atualizar dados">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Atualizar
+        </button>
+        <button class="btn btn-secondary" id="btnPrint" title="Imprimir / PDF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir / PDF
+        </button>
+        <button class="btn btn-secondary btn-icon" id="btnTheme" title="Alternar tema">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpiArea">
+      <div class="kpi"><div class="kpi-label">Total de tarefas</div><div class="kpi-value" id="kpiTotal">—</div></div>
+      <div class="kpi"><div class="kpi-label">Concluídas</div><div class="kpi-value green" id="kpiDone">—</div></div>
+      <div class="kpi"><div class="kpi-label">Pendentes</div><div class="kpi-value" id="kpiPending">—</div></div>
+      <div class="kpi"><div class="kpi-label">Vencidas</div><div class="kpi-value red" id="kpiOverdue">—</div></div>
+      <div class="kpi"><div class="kpi-label">Vencimento próximo</div><div class="kpi-value orange" id="kpiSoon">—</div></div>
+      <div class="kpi"><div class="kpi-label">Sem prazo</div><div class="kpi-value gray" id="kpiNoDate">—</div></div>
+      <div class="kpi"><div class="kpi-label">% Conclusão</div><div class="kpi-value green" id="kpiPct">—</div></div>
+    </div>
+
+    <div class="persons" id="personsArea">
+      <div class="person-card" id="panelIgo">
+        <div class="person-header">
+          <span class="person-name">IGO</span>
+          <span class="person-pct" id="igoPct">—</span>
+        </div>
+        <div class="person-stats">
+          <div class="person-stat"><div class="ps-val" id="igoTotal">—</div><div class="ps-lbl">Total</div></div>
+          <div class="person-stat"><div class="ps-val" style="color:var(--green)" id="igoDone">—</div><div class="ps-lbl">Concluídas</div></div>
+          <div class="person-stat"><div class="ps-val" id="igoPending">—</div><div class="ps-lbl">Pendentes</div></div>
+          <div class="person-stat"><div class="ps-val" style="color:var(--red)" id="igoOverdue">—</div><div class="ps-lbl">Vencidas</div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="igoBar" style="width:0%"></div></div>
+        </div>
+        <div class="person-list" id="igoList"></div>
+      </div>
+      <div class="person-card" id="panelLeticia">
+        <div class="person-header">
+          <span class="person-name">LETICIA</span>
+          <span class="person-pct" id="leticiaPct">—</span>
+        </div>
+        <div class="person-stats">
+          <div class="person-stat"><div class="ps-val" id="leticiaTotal">—</div><div class="ps-lbl">Total</div></div>
+          <div class="person-stat"><div class="ps-val" style="color:var(--green)" id="leticiaDone">—</div><div class="ps-lbl">Concluídas</div></div>
+          <div class="person-stat"><div class="ps-val" id="leticiaPending">—</div><div class="ps-lbl">Pendentes</div></div>
+          <div class="person-stat"><div class="ps-val" style="color:var(--red)" id="leticiaOverdue">—</div><div class="ps-lbl">Vencidas</div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="leticiaBar" style="width:0%"></div></div>
+        </div>
+        <div class="person-list" id="leticiaList"></div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card">
+        <h3>Concluídas × Pendentes</h3>
+        <div class="donut-wrap" id="chartDonut"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Produtividade IGO × LETICIA</h3>
+        <div class="bar-chart" id="chartProductivity"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Distribuição por status</h3>
+        <div class="bar-chart" id="chartStatus"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Prazos</h3>
+        <div class="bar-chart" id="chartDeadlines"></div>
+      </div>
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <h3>% Conclusão por responsável</h3>
+        <div class="bar-chart" id="chartPctCompare"></div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group" style="flex:2;min-width:180px">
+        <label for="searchTask">Buscar tarefa</label>
+        <input type="text" id="searchTask" placeholder="Palavra ou descrição...">
+      </div>
+      <div class="filter-chips" id="filterChips">
+        <button type="button" class="chip active" data-filter="all">Todas</button>
+        <button type="button" class="chip" data-filter="IGO">IGO</button>
+        <button type="button" class="chip" data-filter="LETICIA">LETICIA</button>
+        <button type="button" class="chip" data-filter="done">Concluídas</button>
+        <button type="button" class="chip" data-filter="pending">Pendentes</button>
+        <button type="button" class="chip" data-filter="overdue">Vencidas</button>
+        <button type="button" class="chip" data-filter="soon">Próximos 7 dias</button>
+        <button type="button" class="chip" data-filter="nodate">Sem prazo</button>
+      </div>
+      <div class="filter-group" style="flex:0;min-width:140px">
+        <label for="sortSelect">Ordenar por</label>
+        <select id="sortSelect">
+          <option value="date_asc">Prazo mais próximo</option>
+          <option value="date_desc">Maior atraso</option>
+          <option value="person">Responsável</option>
+          <option value="task">Descrição</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+      <button type="button" class="filter-clear" id="btnClearFilters">Limpar</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Todas as atividades</h2>
+        <span id="tableCount" style="font-size:0.78rem;color:var(--text-muted)"></span>
+      </div>
+      <div class="table-scroll">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th data-sort="status">Status</th>
+              <th data-sort="person">Responsável</th>
+              <th data-sort="date">Data / Prazo</th>
+              <th data-sort="task">Descrição</th>
+              <th data-sort="situation">Situação</th>
+              <th data-sort="days">Dias</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Detalhe da atividade</h2>
+        <button type="button" class="modal-close" id="modalClose" title="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">
+      <span id="statusIndicator"><span class="status-dot sync"></span> Conectando...</span>
+      <span id="statusUpdate">—</span>
+    </div>
+    <div class="footer-right">
+      <span id="statusTotal">—</span>
+      <span id="statusIgo">—</span>
+      <span id="statusLeticia">—</span>
+      <span class="footer-error" id="statusError"></span>
+    </div>
+  </footer>
+
+  <script>
+  /* ============================================================
+     CONFIGURAÇÃO — altere estes valores
+     ------------------------------------------------------------
+     SHEET_ID ........ ID da planilha Google Sheets (AGENDA IGO)
+                       Exemplo: '1abcXYZ...' (parte da URL entre /d/ e /edit)
+     SHEET_NAME ...... Nome da aba (padrão: AGENDA)
+     SYNC_INTERVAL_MS  Intervalo de sincronização automática (ms)
+     ============================================================ */
+  var SHEET_ID = 'COLE_AQUI_O_ID_DA_PLANILHA_AGENDA';
+  var SHEET_NAME = 'AGENDA';
+  var SYNC_INTERVAL_MS = 5 * 60 * 1000; /* 5 minutos */
+
+  var CACHE_KEY = 'proseg_agenda_cache_v1';
+  var THEME_KEY = 'proseg_agenda_theme';
+
+  var state = {
+    tasks: [],
+    filtered: [],
+    lastSync: null,
+    lastSignature: null,
+    syncing: false,
+    error: null,
+    connected: false,
+    filter: 'all',
+    sort: 'date_asc'
+  };
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalize(str) {
+    if (!str) return '';
+    return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function isTruthyCheckbox(val) {
+    if (val == null) return false;
+    var s = String(val).trim().toUpperCase();
+    return s === 'TRUE' || s === 'VERDADEIRO' || s === '1' || s === 'X' ||
+           s === '\u2713' || s === 'SIM' || s === 'YES' || s === 'CHECKED' || s === 'CHECK';
+  }
+
+  function parseDate(val) {
+    if (val == null || val === '') return null;
+    var s = String(val).trim();
+    if (!s) return null;
+
+    var m1 = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (m1) {
+      var d = parseInt(m1[1], 10);
+      var mo = parseInt(m1[2], 10) - 1;
+      var y = parseInt(m1[3], 10);
+      if (y < 100) y += 2000;
+      var dt = new Date(y, mo, d);
+      if (!isNaN(dt.getTime())) return dt;
+    }
+
+    var m2 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m2) {
+      var dt2 = new Date(parseInt(m2[1], 10), parseInt(m2[2], 10) - 1, parseInt(m2[3], 10));
+      if (!isNaN(dt2.getTime())) return dt2;
+    }
+
+    var num = parseFloat(s.replace(',', '.'));
+    if (!isNaN(num) && num > 30000 && num < 100000) {
+      var epoch = new Date(Date.UTC(1899, 11, 30));
+      var dt3 = new Date(epoch.getTime() + num * 86400000);
+      if (!isNaN(dt3.getTime())) return dt3;
+    }
+
+    var dt4 = new Date(s);
+    if (!isNaN(dt4.getTime()) && dt4.getFullYear() > 1990) return dt4;
+    return null;
+  }
+
+  function formatDateBR(dt) {
+    if (!dt || isNaN(dt.getTime())) return '—';
+    var d = dt.getDate().toString();
+    if (d.length < 2) d = '0' + d;
+    var m = (dt.getMonth() + 1).toString();
+    if (m.length < 2) m = '0' + m;
+    return d + '/' + m + '/' + dt.getFullYear();
+  }
+
+  function formatDateTime(d) {
+    if (!d) return '—';
+    var dt = (d instanceof Date) ? d : new Date(d);
+    if (isNaN(dt.getTime())) return '—';
+    return dt.toLocaleString('pt-BR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+
+  function startOfToday() {
+    var now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function daysDiff(date) {
+    if (!date) return null;
+    var today = startOfToday();
+    var target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    return Math.round((target.getTime() - today.getTime()) / 86400000);
+  }
+
+  function getStatus(task) {
+    if (task.done) return 'done';
+    if (!task.date) return 'nodate';
+    var days = daysDiff(task.date);
+    if (days === null) return 'nodate';
+    if (days < 0) return 'overdue';
+    if (days <= 7) return 'soon';
+    return 'ok';
+  }
+
+  function statusLabel(status) {
+    if (status === 'done') return 'Concluída';
+    if (status === 'overdue') return 'Vencida';
+    if (status === 'soon') return 'Vence em breve';
+    if (status === 'ok') return 'No prazo';
+    return 'Sem prazo';
+  }
+
+  function statusBadgeClass(status) {
+    if (status === 'done') return 'badge-done';
+    if (status === 'overdue') return 'badge-overdue';
+    if (status === 'soon') return 'badge-soon';
+    if (status === 'ok') return 'badge-ok';
+    return 'badge-nodate';
+  }
+
+  function statusColor(status) {
+    if (status === 'done') return 'var(--green)';
+    if (status === 'overdue') return 'var(--red)';
+    if (status === 'soon') return 'var(--orange)';
+    if (status === 'ok') return 'var(--yellow)';
+    return 'var(--gray)';
+  }
+
+  function daysLabel(task) {
+    if (task.done) return 'Concluída';
+    if (!task.date) return 'Sem prazo';
+    var d = daysDiff(task.date);
+    if (d === null) return 'Sem prazo';
+    if (d < 0) {
+      var abs = Math.abs(d);
+      return abs + ' dia' + (abs !== 1 ? 's' : '') + ' atraso';
+    }
+    if (d === 0) return 'Hoje';
+    if (d === 1) return 'Amanhã';
+    return d + ' dias restantes';
+  }
+
+  function signatureOf(data) {
+    try { return JSON.stringify(data); } catch (e) { return String(Date.now()); }
+  }
+
+  function saveCache(payload) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+
+  function parseCSV(text) {
+    var rows = [];
+    var current = [];
+    var field = '';
+    var inQuotes = false;
+    var i = 0;
+    while (i < text.length) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < text.length && text[i + 1] === '"') {
+            field += '"';
+            i += 2;
+            continue;
+          }
+          inQuotes = false;
+          i++;
+          continue;
+        }
+        field += ch;
+        i++;
+        continue;
+      }
+      if (ch === '"') { inQuotes = true; i++; continue; }
+      if (ch === ',') { current.push(field); field = ''; i++; continue; }
+      if (ch === '\r') { i++; continue; }
+      if (ch === '\n') {
+        current.push(field);
+        rows.push(current);
+        current = [];
+        field = '';
+        i++;
+        continue;
+      }
+      field += ch;
+      i++;
+    }
+    if (field !== '' || current.length > 0) {
+      current.push(field);
+      rows.push(current);
+    }
+    return rows;
+  }
+
+  function processRows(rows) {
+    if (!rows || rows.length < 4) return [];
+    var tasks = [];
+    var uid = 0;
+
+    for (var r = 3; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row) continue;
+      while (row.length < 6) row.push('');
+
+      var igoCheck = row[0];
+      var igoDate = row[1];
+      var igoTask = (row[2] || '').trim();
+      if (igoTask) {
+        var d1 = parseDate(igoDate);
+        tasks.push({
+          id: 'igo_' + (uid++),
+          person: 'IGO',
+          done: isTruthyCheckbox(igoCheck),
+          date: d1,
+          dateRaw: (igoDate || '').trim(),
+          task: igoTask
+        });
+      }
+
+      var letCheck = row[3];
+      var letDate = row[4];
+      var letTask = (row[5] || '').trim();
+      if (letTask) {
+        var d2 = parseDate(letDate);
+        tasks.push({
+          id: 'let_' + (uid++),
+          person: 'LETICIA',
+          done: isTruthyCheckbox(letCheck),
+          date: d2,
+          dateRaw: (letDate || '').trim(),
+          task: letTask
+        });
+      }
+    }
+
+    for (var t = 0; t < tasks.length; t++) {
+      tasks[t].status = getStatus(tasks[t]);
+      tasks[t].days = daysDiff(tasks[t].date);
+    }
+    return tasks;
+  }
+
+  function buildCsvUrl() {
+    return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+      '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(SHEET_NAME);
+  }
+
+  function fetchViaFetch() {
+    return fetch(buildCsvUrl(), { method: 'GET', cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      });
+  }
+
+  function fetchViaJSONP() {
+    return new Promise(function(resolve, reject) {
+      var cbName = 'gsCallback_' + Date.now();
+      var timeout = setTimeout(function() {
+        cleanup();
+        reject(new Error('JSONP timeout'));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timeout);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function(data) {
+        cleanup();
+        try {
+          if (data && data.table && data.table.rows) {
+            var rows = [];
+            var header = [];
+            if (data.table.cols) {
+              for (var i = 0; i < data.table.cols.length; i++) {
+                header.push(data.table.cols[i].label || '');
+              }
+            }
+            rows.push(header);
+            for (var r = 0; r < data.table.rows.length; r++) {
+              var row = [];
+              var cells = data.table.rows[r].c || [];
+              for (var c = 0; c < cells.length; c++) {
+                var cell = cells[c];
+                row.push(cell && cell.v != null ? String(cell.v) : '');
+              }
+              rows.push(row);
+            }
+            resolve({ rows: rows, fromJsonp: true });
+          } else {
+            reject(new Error('JSONP resposta inválida'));
+          }
+        } catch (e) { reject(e); }
+      };
+
+      var script = document.createElement('script');
+      var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+        '/gviz/tq?tqx=responseHandler:' + cbName +
+        '&sheet=' + encodeURIComponent(SHEET_NAME);
+      script.src = url;
+      script.onerror = function() {
+        cleanup();
+        reject(new Error('JSONP script error'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function syncData(force) {
+    if (state.syncing) return;
+    if (!SHEET_ID || SHEET_ID.indexOf('COLE_AQUI') === 0) {
+      state.error = 'Configure o SHEET_ID no início do JavaScript com o ID da planilha AGENDA';
+      state.connected = false;
+      setStatus('error');
+      updateFooter();
+      return;
+    }
+
+    state.syncing = true;
+    setStatus('syncing');
+
+    fetchViaFetch()
+      .then(function(text) {
+        var rows = parseCSV(text);
+        return processRows(rows);
+      })
+      .catch(function() {
+        return fetchViaJSONP().then(function(result) {
+          if (result.fromJsonp && result.rows) return processRows(result.rows);
+          throw new Error('Falha na leitura da planilha');
+        });
+      })
+      .then(function(tasks) {
+        state.connected = true;
+        state.error = null;
+        var sig = signatureOf(tasks);
+        var changed = (sig !== state.lastSignature);
+        state.tasks = tasks;
+        state.lastSignature = sig;
+        state.lastSync = new Date();
+        saveCache({
+          tasks: tasks,
+          signature: sig,
+          syncedAt: state.lastSync.toISOString()
+        });
+        if (changed || force) {
+          applyFilters();
+          renderAll();
+        }
+        setStatus('ok');
+        state.syncing = false;
+      })
+      .catch(function(err) {
+        state.connected = false;
+        state.error = err.message || 'Falha na sincronização';
+        setStatus('error');
+        state.syncing = false;
+        if (state.tasks.length === 0) {
+          var cached = loadCache();
+          if (cached && cached.tasks) {
+            for (var i = 0; i < cached.tasks.length; i++) {
+              var t = cached.tasks[i];
+              if (t.date && typeof t.date === 'string') t.date = new Date(t.date);
+              t.status = getStatus(t);
+              t.days = daysDiff(t.date);
+            }
+            state.tasks = cached.tasks;
+            state.lastSignature = cached.signature;
+            state.lastSync = cached.syncedAt ? new Date(cached.syncedAt) : null;
+            applyFilters();
+            renderAll();
+          }
+        }
+        updateFooter();
+      });
+  }
+
+  function calcStats(list) {
+    var total = list.length;
+    var done = 0;
+    var pending = 0;
+    var overdue = 0;
+    var soon = 0;
+    var nodate = 0;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t.done) {
+        done++;
+      } else {
+        pending++;
+        if (t.status === 'overdue') overdue++;
+        else if (t.status === 'soon') soon++;
+        else if (t.status === 'nodate') nodate++;
+      }
+    }
+    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    return { total: total, done: done, pending: pending, overdue: overdue, soon: soon, nodate: nodate, pct: pct };
+  }
+
+  function applyFilters() {
+    var search = normalize(document.getElementById('searchTask').value);
+    var filter = state.filter;
+    var list = state.tasks.slice();
+
+    if (filter === 'IGO' || filter === 'LETICIA') {
+      list = list.filter(function(t) { return t.person === filter; });
+    } else if (filter === 'done') {
+      list = list.filter(function(t) { return t.done; });
+    } else if (filter === 'pending') {
+      list = list.filter(function(t) { return !t.done; });
+    } else if (filter === 'overdue') {
+      list = list.filter(function(t) { return t.status === 'overdue'; });
+    } else if (filter === 'soon') {
+      list = list.filter(function(t) { return t.status === 'soon'; });
+    } else if (filter === 'nodate') {
+      list = list.filter(function(t) { return t.status === 'nodate'; });
+    }
+
+    if (search) {
+      list = list.filter(function(t) {
+        return normalize(t.task).indexOf(search) !== -1 ||
+               normalize(t.person).indexOf(search) !== -1;
+      });
+    }
+
+    var sort = state.sort;
+    list.sort(function(a, b) {
+      if (sort === 'date_asc') {
+        if (!a.date && !b.date) return 0;
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return a.date.getTime() - b.date.getTime();
+      }
+      if (sort === 'date_desc') {
+        var da = a.days != null ? a.days : 9999;
+        var db = b.days != null ? b.days : 9999;
+        if (a.done) da = 9998;
+        if (b.done) db = 9998;
+        return da - db;
+      }
+      if (sort === 'person') {
+        return normalize(a.person).localeCompare(normalize(b.person)) ||
+               normalize(a.task).localeCompare(normalize(b.task));
+      }
+      if (sort === 'task') {
+        return normalize(a.task).localeCompare(normalize(b.task));
+      }
+      if (sort === 'status') {
+        var order = { overdue: 0, soon: 1, ok: 2, nodate: 3, done: 4 };
+        return (order[a.status] || 5) - (order[b.status] || 5);
+      }
+      return 0;
+    });
+
+    state.filtered = list;
+  }
+
+  function renderKPIs() {
+    var s = calcStats(state.tasks);
+    document.getElementById('kpiTotal').textContent = s.total || '—';
+    document.getElementById('kpiDone').textContent = String(s.done);
+    document.getElementById('kpiPending').textContent = String(s.pending);
+    document.getElementById('kpiOverdue').textContent = String(s.overdue);
+    document.getElementById('kpiSoon').textContent = String(s.soon);
+    document.getElementById('kpiNoDate').textContent = String(s.nodate);
+    document.getElementById('kpiPct').textContent = s.total ? (s.pct + '%') : '—';
+  }
+
+  function renderPersonPanel(person, prefix) {
+    var list = state.tasks.filter(function(t) { return t.person === person; });
+    var s = calcStats(list);
+
+    document.getElementById(prefix + 'Total').textContent = String(s.total);
+    document.getElementById(prefix + 'Done').textContent = String(s.done);
+    document.getElementById(prefix + 'Pending').textContent = String(s.pending);
+    document.getElementById(prefix + 'Overdue').textContent = String(s.overdue);
+    document.getElementById(prefix + 'Pct').textContent = s.pct + '%';
+    document.getElementById(prefix + 'Bar').style.width = s.pct + '%';
+
+    var listEl = document.getElementById(prefix + 'List');
+    if (!list.length) {
+      listEl.innerHTML = '<div style="padding:1rem;color:var(--text-muted);font-size:0.8rem;text-align:center">Nenhuma tarefa</div>';
+      return;
+    }
+
+    var sorted = list.slice().sort(function(a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      if (!a.date && !b.date) return 0;
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date.getTime() - b.date.getTime();
+    });
+
+    var html = '';
+    for (var i = 0; i < sorted.length; i++) {
+      var t = sorted[i];
+      var st = t.status;
+      html += '<div class="person-task' + (t.done ? ' done' : '') + '" data-id="' + escapeHtml(t.id) + '">';
+      html += '<div class="pt-check">' + (t.done ? '\u2713' : '') + '</div>';
+      html += '<div class="pt-body">';
+      html += '<div class="pt-desc" title="' + escapeHtml(t.task) + '">' + escapeHtml(t.task) + '</div>';
+      html += '<div class="pt-meta">';
+      html += '<span class="status-dot-sm" style="background:' + statusColor(st) + '"></span>';
+      html += escapeHtml(formatDateBR(t.date)) + ' · ' + escapeHtml(daysLabel(t));
+      html += '</div></div></div>';
+    }
+    listEl.innerHTML = html;
+
+    var items = listEl.querySelectorAll('.person-task');
+    for (var j = 0; j < items.length; j++) {
+      items[j].addEventListener('click', function() {
+        var id = this.getAttribute('data-id');
+        var found = null;
+        for (var k = 0; k < state.tasks.length; k++) {
+          if (state.tasks[k].id === id) { found = state.tasks[k]; break; }
+        }
+        if (found) openModal(found);
+      });
+    }
+  }
+
+  function renderPersons() {
+    renderPersonPanel('IGO', 'igo');
+    renderPersonPanel('LETICIA', 'leticia');
+  }
+
+  function renderDonut(done, pending) {
+    var el = document.getElementById('chartDonut');
+    var total = done + pending;
+    if (total === 0) {
+      el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem">Sem dados</div>';
+      return;
+    }
+    var r = 54;
+    var c = 2 * Math.PI * r;
+    var donePct = done / total;
+    var doneLen = donePct * c;
+    var pendLen = c - doneLen;
+    var pctText = Math.round(donePct * 100);
+
+    var svg = '<svg class="donut-svg" viewBox="0 0 140 140">' +
+      '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="16"/>' +
+      '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="var(--green)" stroke-width="16" ' +
+      'stroke-dasharray="' + doneLen + ' ' + pendLen + '" stroke-dashoffset="' + (c * 0.25) + '" ' +
+      'transform="rotate(-90 70 70)"/>' +
+      '<text x="70" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="var(--navy)">' +
+      pctText + '%</text>' +
+      '<text x="70" y="84" text-anchor="middle" font-size="11" fill="var(--text-muted)">concluído</text>' +
+      '</svg>';
+
+    svg += '<div class="donut-legend">' +
+      '<div class="legend-item"><span class="legend-swatch" style="background:var(--green)"></span> Concluídas: <strong>' + done + '</strong></div>' +
+      '<div class="legend-item"><span class="legend-swatch" style="background:var(--border)"></span> Pendentes: <strong>' + pending + '</strong></div>' +
+      '</div>';
+    el.innerHTML = svg;
+  }
+
+  function renderBar(containerId, items, colorFn) {
+    var el = document.getElementById(containerId);
+    if (!items || !items.length) {
+      el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem">Sem dados</div>';
+      return;
+    }
+    var max = 1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].value > max) max = items[i].value;
+    }
+    var html = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var pct = Math.round((it.value / max) * 100);
+      var color = colorFn ? colorFn(it) : 'var(--blue)';
+      html += '<div class="bar-row">' +
+        '<div class="bar-label" title="' + escapeHtml(it.label) + '">' + escapeHtml(it.label) + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+        '<div class="bar-value">' + it.value + (it.suffix || '') + '</div>' +
+        '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function renderCharts() {
+    var all = state.tasks;
+    var s = calcStats(all);
+    renderDonut(s.done, s.pending);
+
+    var igoList = [];
+    var leticiaList = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].person === 'IGO') igoList.push(all[i]);
+      else if (all[i].person === 'LETICIA') leticiaList.push(all[i]);
+    }
+    var igo = calcStats(igoList);
+    var leticia = calcStats(leticiaList);
+
+    renderBar('chartProductivity', [
+      { label: 'IGO concluídas', value: igo.done },
+      { label: 'IGO pendentes', value: igo.pending },
+      { label: 'LETICIA concluídas', value: leticia.done },
+      { label: 'LETICIA pendentes', value: leticia.pending }
+    ], function(it) {
+      return it.label.indexOf('conclu') !== -1 ? 'var(--green)' : 'var(--blue)';
+    });
+
+    var okCount = 0;
+    for (var j = 0; j < all.length; j++) {
+      if (all[j].status === 'ok') okCount++;
+    }
+    renderBar('chartStatus', [
+      { label: 'Concluídas', value: s.done },
+      { label: 'Vencidas', value: s.overdue },
+      { label: 'Próx. 7 dias', value: s.soon },
+      { label: 'No prazo', value: okCount },
+      { label: 'Sem prazo', value: s.nodate }
+    ], function(it) {
+      if (it.label === 'Concluídas') return 'var(--green)';
+      if (it.label === 'Vencidas') return 'var(--red)';
+      if (it.label.indexOf('7') !== -1) return 'var(--orange)';
+      if (it.label === 'No prazo') return 'var(--yellow)';
+      return 'var(--gray)';
+    });
+
+    renderBar('chartDeadlines', [
+      { label: 'Vencidas', value: s.overdue },
+      { label: 'Próximos 7 dias', value: s.soon },
+      { label: 'Sem prazo', value: s.nodate }
+    ], function(it) {
+      if (it.label === 'Vencidas') return 'var(--red)';
+      if (it.label.indexOf('7') !== -1) return 'var(--orange)';
+      return 'var(--gray)';
+    });
+
+    renderBar('chartPctCompare', [
+      { label: 'IGO', value: igo.pct, suffix: '%' },
+      { label: 'LETICIA', value: leticia.pct, suffix: '%' }
+    ], function() { return 'var(--blue)'; });
+  }
+
+  function renderTable() {
+    var tbody = document.getElementById('tableBody');
+    var list = state.filtered;
+    document.getElementById('tableCount').textContent =
+      list.length + ' de ' + state.tasks.length + ' tarefas';
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhuma tarefa encontrada</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var st = t.status;
+      html += '<tr class="' + (t.done ? 'done-row' : '') + '" data-id="' + escapeHtml(t.id) + '">';
+      html += '<td><div class="check-visual' + (t.done ? ' checked' : '') + '">' + (t.done ? '\u2713' : '') + '</div></td>';
+      html += '<td style="font-weight:600">' + escapeHtml(t.person) + '</td>';
+      html += '<td>' + escapeHtml(formatDateBR(t.date)) + '</td>';
+      html += '<td title="' + escapeHtml(t.task) + '" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+        escapeHtml(t.task) + '</td>';
+      html += '<td><span class="badge ' + statusBadgeClass(st) + '">' +
+        '<span class="status-dot-sm" style="background:' + statusColor(st) + '"></span>' +
+        escapeHtml(statusLabel(st)) + '</span></td>';
+      html += '<td style="white-space:nowrap">' + escapeHtml(daysLabel(t)) + '</td>';
+      html += '</tr>';
+    }
+    tbody.innerHTML = html;
+
+    var rows = tbody.querySelectorAll('tr[data-id]');
+    for (var r = 0; r < rows.length; r++) {
+      rows[r].addEventListener('click', function() {
+        var id = this.getAttribute('data-id');
+        var found = null;
+        for (var k = 0; k < state.tasks.length; k++) {
+          if (state.tasks[k].id === id) { found = state.tasks[k]; break; }
+        }
+        if (found) openModal(found);
+      });
+    }
+  }
+
+  function openModal(task) {
+    document.getElementById('modalTitle').textContent = 'Detalhe da atividade';
+    var body = document.getElementById('modalBody');
+    var st = task.status;
+    var html = '';
+    html += modalRow('Responsável', task.person);
+    html += modalRow('Descrição', task.task);
+    html += modalRow('Data / Prazo', formatDateBR(task.date));
+    html += modalRow('Situação', statusLabel(st));
+    html += modalRow('Dias', daysLabel(task));
+    html += modalRow('Concluída', task.done ? 'Sim' : 'Não');
+    body.innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function modalRow(label, val) {
+    return '<div class="modal-row"><span class="mr-label">' + escapeHtml(label) +
+      '</span><span class="mr-val">' + escapeHtml(String(val)) + '</span></div>';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function setStatus(mode) {
+    var ind = document.getElementById('statusIndicator');
+    if (mode === 'syncing') {
+      ind.innerHTML = '<span class="status-dot sync"></span> Sincronizando...';
+    } else if (mode === 'ok') {
+      ind.innerHTML = '<span class="status-dot ok"></span> Conectado';
+    } else if (mode === 'error') {
+      ind.innerHTML = '<span class="status-dot err"></span> Offline / Erro';
+    }
+    updateFooter();
+  }
+
+  function updateFooter() {
+    document.getElementById('statusUpdate').textContent =
+      'Última sincronização: ' + formatDateTime(state.lastSync);
+    var igoN = 0;
+    var letN = 0;
+    for (var i = 0; i < state.tasks.length; i++) {
+      if (state.tasks[i].person === 'IGO') igoN++;
+      else if (state.tasks[i].person === 'LETICIA') letN++;
+    }
+    document.getElementById('statusTotal').textContent = 'Tarefas: ' + state.tasks.length;
+    document.getElementById('statusIgo').textContent = 'IGO: ' + igoN;
+    document.getElementById('statusLeticia').textContent = 'LETICIA: ' + letN;
+    document.getElementById('statusError').textContent =
+      state.error ? ('Erro: ' + state.error) : '';
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderPersons();
+    renderCharts();
+    renderTable();
+    updateFooter();
+  }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function toggleTheme() {
+    var current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  function init() {
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+    applyTheme(savedTheme);
+
+    var cached = loadCache();
+    if (cached && cached.tasks && cached.tasks.length) {
+      for (var i = 0; i < cached.tasks.length; i++) {
+        var t = cached.tasks[i];
+        if (t.date && typeof t.date === 'string') t.date = new Date(t.date);
+        t.status = getStatus(t);
+        t.days = daysDiff(t.date);
+      }
+      state.tasks = cached.tasks;
+      state.lastSignature = cached.signature;
+      state.lastSync = cached.syncedAt ? new Date(cached.syncedAt) : null;
+      state.connected = true;
+      applyFilters();
+      renderAll();
+      setStatus('ok');
+    }
+
+    document.getElementById('btnRefresh').addEventListener('click', function() {
+      syncData(true);
+    });
+    document.getElementById('btnPrint').addEventListener('click', function() {
+      window.print();
+    });
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('searchTask').addEventListener('input', function() {
+      applyFilters();
+      renderTable();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', function() {
+      state.sort = this.value;
+      applyFilters();
+      renderTable();
+    });
+
+    document.getElementById('btnClearFilters').addEventListener('click', function() {
+      document.getElementById('searchTask').value = '';
+      state.filter = 'all';
+      state.sort = 'date_asc';
+      document.getElementById('sortSelect').value = 'date_asc';
+      var chips = document.querySelectorAll('#filterChips .chip');
+      for (var c = 0; c < chips.length; c++) {
+        chips[c].classList.toggle('active', chips[c].getAttribute('data-filter') === 'all');
+      }
+      applyFilters();
+      renderTable();
+    });
+
+    var chips = document.querySelectorAll('#filterChips .chip');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].addEventListener('click', function() {
+        state.filter = this.getAttribute('data-filter');
+        var all = document.querySelectorAll('#filterChips .chip');
+        for (var a = 0; a < all.length; a++) {
+          all[a].classList.toggle('active', all[a] === this);
+        }
+        applyFilters();
+        renderTable();
+      });
+    }
+
+    var ths = document.querySelectorAll('#mainTable thead th[data-sort]');
+    for (var t = 0; t < ths.length; t++) {
+      ths[t].addEventListener('click', function() {
+        var key = this.getAttribute('data-sort');
+        if (key === 'date') {
+          state.sort = state.sort === 'date_asc' ? 'date_desc' : 'date_asc';
+        } else if (key === 'status' || key === 'situation') {
+          state.sort = 'status';
+        } else if (key === 'person') {
+          state.sort = 'person';
+        } else if (key === 'task') {
+          state.sort = 'task';
+        } else if (key === 'days') {
+          state.sort = 'date_desc';
+        }
+        document.getElementById('sortSelect').value = state.sort;
+        applyFilters();
+        renderTable();
+      });
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        var elapsed = state.lastSync
+          ? (Date.now() - new Date(state.lastSync).getTime())
+          : Infinity;
+        if (elapsed > 60000) syncData(false);
+      }
+    });
+
+    syncData(false);
+    setInterval(function() { syncData(false); }, SYNC_INTERVAL_MS);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  </script>
+</body>
+</html>
