@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROSEG — Painel de Gestão de Benefícios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a2540;
+      --navy-light: #1a3a5c;
+      --blue: #1e6bb8;
+      --blue-light: #3b8dd4;
+      --green: #1a7a4c;
+      --green-light: #2d9b6a;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #5a6a7a;
+      --border: #d8e0ea;
+      --shadow: 0 2px 8px rgba(10, 37, 64, 0.08);
+      --radius: 12px;
+      --success: #1a7a4c;
+      --error: #c0392b;
+      --warn: #d68910;
+    }
+    [data-theme="dark"] {
+      --navy: #e8f0f8;
+      --navy-light: #c5d4e8;
+      --blue: #4da3e8;
+      --blue-light: #6bb8f0;
+      --green: #3dba7a;
+      --green-light: #5dcc94;
+      --bg: #0d1520;
+      --card: #152030;
+      --text: #e8eef5;
+      --text-muted: #8a9bb0;
+      --border: #2a3a4e;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 1.25rem 2rem; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0a2540 0%, #1a3a5c 100%);
+      color: #fff;
+      padding: 1.25rem 0;
+      box-shadow: 0 4px 16px rgba(10, 37, 64, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    [data-theme="dark"] header {
+      background: linear-gradient(135deg, #0a1525 0%, #152535 100%);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand { display: flex; flex-direction: column; gap: 0.15rem; }
+    .brand h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand .title { font-size: 1.05rem; font-weight: 500; opacity: 0.95; }
+    .brand .subtitle { font-size: 0.8rem; opacity: 0.7; }
+    .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-light); }
+    .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+    .btn-icon { padding: 0.5rem 0.7rem; }
+
+    /* KPI Cards */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; color: var(--navy); }
+    [data-theme="dark"] .kpi-value { color: var(--blue-light); }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Charts */
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .chart-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .chart-card h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .chart-card h3 { color: var(--blue-light); }
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    .bar-chart { display: flex; flex-direction: column; gap: 0.45rem; }
+    .bar-row { display: flex; align-items: center; gap: 0.6rem; }
+    .bar-label {
+      width: 120px;
+      min-width: 120px;
+      font-size: 0.72rem;
+      text-align: right;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      flex: 1;
+      height: 18px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      transition: width 0.4s ease;
+      min-width: 2px;
+    }
+    .bar-fill.green { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+    .bar-fill.navy { background: linear-gradient(90deg, #0a2540, #1a3a5c); }
+    .bar-value { font-size: 0.72rem; font-weight: 600; min-width: 40px; color: var(--text); }
+
+    /* Filters */
+    .filters {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 160px; }
+    .filter-group label { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .filter-group input, .filter-group select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .filter-group input:focus, .filter-group select:focus { border-color: var(--blue); }
+    .filter-clear {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .filter-clear:hover { background: var(--border); }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .table-header {
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-header h2 { font-size: 1rem; font-weight: 600; color: var(--navy); }
+    [data-theme="dark"] .table-header h2 { color: var(--blue-light); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    thead th {
+      background: var(--bg);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+    thead th:hover { color: var(--blue); }
+    thead th.sorted-asc::after { content: " ↑"; }
+    thead th.sorted-desc::after { content: " ↓"; }
+    tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    tbody tr { cursor: pointer; transition: background 0.15s; }
+    tbody tr:hover { background: rgba(30, 107, 184, 0.06); }
+    [data-theme="dark"] tbody tr:hover { background: rgba(77, 163, 232, 0.1); }
+    .cell-x { color: var(--green); font-weight: 600; }
+    .cell-info { color: var(--blue); font-weight: 500; }
+    .cell-empty { color: var(--text-muted); opacity: 0.5; }
+    .cell-money { color: var(--green); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(26, 122, 76, 0.12); color: var(--green); }
+    .badge-info { background: rgba(30, 107, 184, 0.12); color: var(--blue); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .modal-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+    [data-theme="dark"] .modal-header h2 { color: var(--blue-light); }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+      padding: 0.2rem;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 1.25rem 1.5rem; }
+    .modal-meta { display: flex; gap: 1.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .modal-meta-item { display: flex; flex-direction: column; gap: 0.15rem; }
+    .modal-meta-item span:first-child { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; }
+    .modal-meta-item span:last-child { font-size: 1.1rem; font-weight: 600; }
+    .benefit-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .benefit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      gap: 0.75rem;
+    }
+    .benefit-item .b-name { font-size: 0.85rem; font-weight: 500; }
+    .benefit-item .b-abrang { font-size: 0.7rem; color: var(--text-muted); }
+    .benefit-item .b-val { font-size: 0.8rem; font-weight: 600; text-align: right; }
+    .benefit-item.empty { opacity: 0.55; }
+
+    /* Footer */
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+    .status-dot.ok { background: var(--success); }
+    .status-dot.err { background: var(--error); }
+    .status-dot.sync { background: var(--warn); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .footer-left, .footer-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .footer-error { color: var(--error); font-weight: 500; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      height: 1.2em;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Print */
+    @media print {
+      header .header-actions, .filters, footer, .modal-overlay { display: none !important; }
+      header { position: static; background: #0a2540 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; color: #000; }
+      .kpi, .chart-card, .table-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      .charts { grid-template-columns: 1fr 1fr; }
+      .container { max-width: 100%; padding: 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .brand h1 { font-size: 1.2rem; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .charts { grid-template-columns: 1fr; }
+      .bar-label { width: 90px; min-width: 90px; font-size: 0.65rem; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>PROSEG</h1>
+        <div class="title">Painel de Gestão de Benefícios</div>
+        <div class="subtitle">Departamento Pessoal</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnRefresh" title="Atualizar dados">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Atualizar
+        </button>
+        <button class="btn btn-secondary" id="btnPrint" title="Imprimir / PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir / PDF
+        </button>
+        <button class="btn btn-secondary btn-icon" id="btnTheme" title="Alternar tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="themeIcon"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPIs -->
+    <div class="kpis" id="kpiArea">
+      <div class="kpi"><div class="kpi-label">Total de contratos</div><div class="kpi-value" id="kpiContratos">—</div></div>
+      <div class="kpi"><div class="kpi-label">Total de colaboradores</div><div class="kpi-value" id="kpiColaboradores">—</div></div>
+      <div class="kpi"><div class="kpi-label">Benefícios cadastrados</div><div class="kpi-value" id="kpiBeneficios">—</div></div>
+      <div class="kpi"><div class="kpi-label">Contratos com benefícios</div><div class="kpi-value" id="kpiComBenef">—</div></div>
+      <div class="kpi"><div class="kpi-label">Valores Alelo</div><div class="kpi-value" id="kpiAlelo">—</div><div class="kpi-sub" id="kpiAleloSub"></div></div>
+      <div class="kpi"><div class="kpi-label">Por abrangência</div><div class="kpi-value" id="kpiAbrang" style="font-size:0.95rem;line-height:1.4">—</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts" id="chartsArea">
+      <div class="chart-card">
+        <h3>Colaboradores por contrato</h3>
+        <div class="chart-wrap"><div class="bar-chart" id="chartColaboradores"></div></div>
+      </div>
+      <div class="chart-card">
+        <h3>Contratos por benefício</h3>
+        <div class="chart-wrap"><div class="bar-chart" id="chartBeneficios"></div></div>
+      </div>
+      <div class="chart-card">
+        <h3>Benefícios por abrangência</h3>
+        <div class="chart-wrap"><div class="bar-chart" id="chartAbrangencia"></div></div>
+      </div>
+      <div class="chart-card">
+        <h3>Valores Alelo por contrato</h3>
+        <div class="chart-wrap"><div class="bar-chart" id="chartAlelo"></div></div>
+      </div>
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <h3>Comparativo de benefícios por contrato</h3>
+        <div class="chart-wrap" id="chartComparativo" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="searchContrato">Buscar contrato</label>
+        <input type="text" id="searchContrato" placeholder="Nome do contrato...">
+      </div>
+      <div class="filter-group">
+        <label for="filterBeneficio">Filtro por benefício</label>
+        <select id="filterBeneficio"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterAbrangencia">Filtro por abrangência</label>
+        <select id="filterAbrangencia"><option value="">Todas</option></select>
+      </div>
+      <button class="filter-clear" id="btnClearFilters">Limpar filtros</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Matriz de Benefícios</h2>
+        <span id="tableCount" style="font-size:0.8rem;color:var(--text-muted)"></span>
+      </div>
+      <div class="table-scroll">
+        <table id="mainTable">
+          <thead>
+            <tr id="tableHead"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">—</h2>
+        </div>
+        <button class="modal-close" id="modalClose" title="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <span id="statusIndicator"><span class="status-dot sync"></span> Conectando...</span>
+      <span id="statusSync">—</span>
+      <span id="statusUpdate">—</span>
+    </div>
+    <div class="footer-right">
+      <span id="statusContratos">—</span>
+      <span id="statusRegistros">—</span>
+      <span class="footer-error" id="statusError"></span>
+    </div>
+  </footer>
+
+  <script>
+  /* ============================================================
+     CONFIGURAÇÃO — altere aqui se necessário
+     ID da planilha: 1YoZE_zPC5ITqseXBopbGHkrijvSqGp2M74H-bIh17WQ
+     Nome da aba:    GRD - BENEFICIOS
+     Intervalo:      5 minutos (300000 ms)
+     ============================================================ */
+  var SHEET_ID = '1YoZE_zPC5ITqseXBopbGHkrijvSqGp2M74H-bIh17WQ';
+  var SHEET_NAME = 'GRD - BENEFICIOS';
+  var SYNC_INTERVAL_MS = 5 * 60 * 1000;
+  var CACHE_KEY = 'proseg_beneficios_cache_v1';
+  var THEME_KEY = 'proseg_theme';
+
+  /* Colunas de benefícios com nome e abrangência */
+  var BENEFIT_COLS = [
+    { key: 'bssSintro',   label: 'Benefício Sindical (BSS)',  short: 'BSS SINTRO',  abrangencia: 'SINTRO/RN',     col: 2 },
+    { key: 'bssSindlimp', label: 'Benefício Sindical (BSS)',  short: 'BSS SINDLIMP',abrangencia: 'SINDLIMP/RN',   col: 3 },
+    { key: 'pqm',         label: 'PQM – Sindicato',           short: 'PQM',         abrangencia: 'SINDLIMP/RN',   col: 4 },
+    { key: 'seguro',      label: 'Seguro de Vida',            short: 'Seguro Vida', abrangencia: 'TODOS',         col: 5 },
+    { key: 'mensSindical',label: 'Mensalidade Sindical',      short: 'Mens. Sind.', abrangencia: 'TODOS',         col: 6 },
+    { key: 'planoSaude',  label: 'Plano de Saúde',            short: 'Plano Saúde', abrangencia: 'TODOS',         col: 7 },
+    { key: 'odonto',      label: 'Odontológico',              short: 'Odonto',      abrangencia: 'SINTRO',        col: 8 },
+    { key: 'valoresAlelo',label: 'Valores Alelo',             short: 'Val. Alelo',  abrangencia: '—',             col: 9 },
+    { key: 'vaAlelo',     label: 'Vale-Alimentação (Alelo)',  short: 'V.A. Alelo',  abrangencia: 'TODOS',         col: 10 },
+    { key: 'caju',        label: 'Caju',                      short: 'Caju',        abrangencia: 'ADM/FRANQUIAS', col: 11 },
+    { key: 'wellhub',     label: 'Wellhub',                   short: 'Wellhub',     abrangencia: 'ADM/FRANQUIAS', col: 12 },
+    { key: 'valeTransp',  label: 'Vale-Transporte',           short: 'Vale Transp.',abrangencia: 'ADM/FRANQUIAS', col: 13 },
+    { key: 'cilm',        label: 'CILM',                      short: 'CILM',        abrangencia: 'TODOS',         col: 14 }
+  ];
+
+  var TABLE_HEADERS = [
+    { key: 'contrato', label: 'Contrato', sortable: true },
+    { key: 'qtd', label: 'Colaboradores', sortable: true }
+  ].concat(BENEFIT_COLS.map(function(b) {
+    return { key: b.key, label: b.short, sortable: false, benefit: b };
+  }));
+
+  /* Estado global */
+  var state = {
+    data: [],
+    filtered: [],
+    lastSync: null,
+    lastSignature: null,
+    syncing: false,
+    error: null,
+    sortKey: 'contrato',
+    sortDir: 'asc',
+    connected: false
+  };
+
+  /* ---------- Utilitários ---------- */
+  function escapeHtml(str) {
+    if (str == null) return '';
+    var s = String(str);
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function normalize(str) {
+    if (!str) return '';
+    return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function parseBRNumber(val) {
+    if (val == null || val === '') return null;
+    var s = String(val).trim();
+    if (!s) return null;
+    /* R$ 1.254,00 */
+    var money = s.match(/R\$\s*([\d.]+),(\d{2})/);
+    if (money) {
+      return parseFloat(money[1].replace(/\./g, '') + '.' + money[2]);
+    }
+    var n = parseFloat(s.replace(/\./g, '').replace(',', '.'));
+    return isNaN(n) ? null : n;
+  }
+
+  function formatMoney(n) {
+    if (n == null || isNaN(n)) return '—';
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    var dt = (d instanceof Date) ? d : new Date(d);
+    if (isNaN(dt.getTime())) return '—';
+    return dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function isBenefitPresent(val) {
+    if (val == null) return false;
+    var s = String(val).trim();
+    return s !== '';
+  }
+
+  function displayValue(val) {
+    if (val == null || String(val).trim() === '') return 'Não informado';
+    return String(val).trim();
+  }
+
+  function cellClass(val) {
+    if (val == null || String(val).trim() === '') return 'cell-empty';
+    var s = String(val).trim();
+    if (/^x$/i.test(s)) return 'cell-x';
+    if (/R\$\s*[\d.,]+/.test(s)) return 'cell-money';
+    return 'cell-info';
+  }
+
+  function signatureOf(data) {
+    try { return JSON.stringify(data); } catch (e) { return String(Date.now()); }
+  }
+
+  /* ---------- Cache ---------- */
+  function saveCache(payload) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch (e) { /* quota or private mode */ }
+  }
+
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+
+  /* ---------- CSV Parse ---------- */
+  function parseCSV(text) {
+    var rows = [];
+    var current = [];
+    var field = '';
+    var inQuotes = false;
+    var i = 0;
+    while (i < text.length) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < text.length && text[i + 1] === '"') {
+            field += '"';
+            i += 2;
+            continue;
+          }
+          inQuotes = false;
+          i++;
+          continue;
+        }
+        field += ch;
+        i++;
+        continue;
+      }
+      if (ch === '"') {
+        inQuotes = true;
+        i++;
+        continue;
+      }
+      if (ch === ',') {
+        current.push(field);
+        field = '';
+        i++;
+        continue;
+      }
+      if (ch === '\r') { i++; continue; }
+      if (ch === '\n') {
+        current.push(field);
+        rows.push(current);
+        current = [];
+        field = '';
+        i++;
+        continue;
+      }
+      field += ch;
+      i++;
+    }
+    if (field !== '' || current.length > 0) {
+      current.push(field);
+      rows.push(current);
+    }
+    return rows;
+  }
+
+  /* ---------- Process rows ---------- */
+  function processRows(rows) {
+    if (!rows || rows.length < 2) return [];
+    /* Skip header (row 0). Data starts at row 1. */
+    var result = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row || row.length === 0) continue;
+      var contrato = (row[0] || '').trim();
+      if (!contrato) continue;
+      /* Skip completely empty rows */
+      var hasAny = false;
+      for (var c = 0; c < row.length; c++) {
+        if (String(row[c] || '').trim()) { hasAny = true; break; }
+      }
+      if (!hasAny) continue;
+
+      var qtd = parseBRNumber(row[1]);
+      if (qtd == null) qtd = 0;
+
+      var item = {
+        contrato: contrato,
+        qtd: qtd,
+        raw: {}
+      };
+      for (var b = 0; b < BENEFIT_COLS.length; b++) {
+        var bc = BENEFIT_COLS[b];
+        var rawVal = (row[bc.col] != null) ? String(row[bc.col]).trim() : '';
+        item[bc.key] = rawVal;
+        item.raw[bc.key] = rawVal;
+      }
+      result.push(item);
+    }
+    return result;
+  }
+
+  /* ---------- Fetch data ---------- */
+  function buildCsvUrl() {
+    return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+      '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(SHEET_NAME);
+  }
+
+  function fetchViaFetch() {
+    return fetch(buildCsvUrl(), { method: 'GET', cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      });
+  }
+
+  function fetchViaJSONP() {
+    return new Promise(function(resolve, reject) {
+      var cbName = 'googleSheetsCallback_' + Date.now();
+      var timeout = setTimeout(function() {
+        cleanup();
+        reject(new Error('JSONP timeout'));
+      }, 15000);
+      function cleanup() {
+        clearTimeout(timeout);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cbName] = function(data) {
+        cleanup();
+        try {
+          /* GVIZ JSONP returns object with table */
+          if (data && data.table && data.table.rows) {
+            var rows = [];
+            /* cols */
+            var header = [];
+            if (data.table.cols) {
+              for (var i = 0; i < data.table.cols.length; i++) {
+                header.push(data.table.cols[i].label || '');
+              }
+            }
+            rows.push(header);
+            for (var r = 0; r < data.table.rows.length; r++) {
+              var row = [];
+              var cells = data.table.rows[r].c || [];
+              for (var c = 0; c < cells.length; c++) {
+                var cell = cells[c];
+                row.push(cell && cell.v != null ? String(cell.v) : '');
+              }
+              rows.push(row);
+            }
+            /* Convert to CSV-like text for same parser path — or process directly */
+            resolve({ rows: rows, fromJsonp: true });
+          } else {
+            reject(new Error('JSONP invalid response'));
+          }
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var script = document.createElement('script');
+      var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+        '/gviz/tq?tqx=responseHandler:' + cbName + '&sheet=' + encodeURIComponent(SHEET_NAME);
+      script.src = url;
+      script.onerror = function() {
+        cleanup();
+        reject(new Error('JSONP script error'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function syncData(force) {
+    if (state.syncing) return;
+    state.syncing = true;
+    setStatus('syncing');
+
+    fetchViaFetch()
+      .then(function(text) {
+        var rows = parseCSV(text);
+        return processRows(rows);
+      })
+      .catch(function(err) {
+        /* Fallback JSONP */
+        return fetchViaJSONP().then(function(result) {
+          if (result.fromJsonp && result.rows) {
+            return processRows(result.rows);
+          }
+          throw err;
+        });
+      })
+      .then(function(data) {
+        state.connected = true;
+        state.error = null;
+        var sig = signatureOf(data);
+        var changed = (sig !== state.lastSignature);
+        state.data = data;
+        state.lastSignature = sig;
+        state.lastSync = new Date();
+        saveCache({ data: data, signature: sig, syncedAt: state.lastSync.toISOString() });
+        if (changed || force) {
+          applyFilters();
+          renderAll();
+        }
+        setStatus('ok');
+        state.syncing = false;
+      })
+      .catch(function(err) {
+        state.connected = false;
+        state.error = err.message || 'Falha na sincronização';
+        setStatus('error');
+        state.syncing = false;
+        /* Keep previous data */
+        if (state.data.length === 0) {
+          var cached = loadCache();
+          if (cached && cached.data) {
+            state.data = cached.data;
+            state.lastSignature = cached.signature;
+            state.lastSync = cached.syncedAt ? new Date(cached.syncedAt) : null;
+            applyFilters();
+            renderAll();
+          }
+        }
+        updateFooter();
+      });
+  }
+
+  /* ---------- Filters ---------- */
+  function applyFilters() {
+    var search = normalize(document.getElementById('searchContrato').value);
+    var benefKey = document.getElementById('filterBeneficio').value;
+    var abrang = document.getElementById('filterAbrangencia').value;
+
+    var list = state.data.slice();
+
+    if (search) {
+      list = list.filter(function(item) {
+        return normalize(item.contrato).indexOf(search) !== -1;
+      });
+    }
+    if (benefKey) {
+      list = list.filter(function(item) {
+        return isBenefitPresent(item[benefKey]);
+      });
+    }
+    if (abrang) {
+      var keysForAbrang = BENEFIT_COLS.filter(function(b) {
+        return b.abrangencia === abrang;
+      }).map(function(b) { return b.key; });
+      list = list.filter(function(item) {
+        for (var i = 0; i < keysForAbrang.length; i++) {
+          if (isBenefitPresent(item[keysForAbrang[i]])) return true;
+        }
+        return false;
+      });
+    }
+
+    /* Sort */
+    var key = state.sortKey;
+    var dir = state.sortDir === 'asc' ? 1 : -1;
+    list.sort(function(a, b) {
+      var va = a[key];
+      var vb = b[key];
+      if (key === 'qtd') {
+        return (va - vb) * dir;
+      }
+      va = normalize(String(va || ''));
+      vb = normalize(String(vb || ''));
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return 0;
+    });
+
+    state.filtered = list;
+  }
+
+  /* ---------- Render KPIs ---------- */
+  function renderKPIs() {
+    var data = state.data;
+    var totalContratos = data.length;
+    var totalColab = 0;
+    var comBenef = 0;
+    var totalAlelo = 0;
+    var abrCounts = { 'TODOS': 0, 'SINTRO/RN': 0, 'SINDLIMP/RN': 0, 'ADM/FRANQUIAS': 0, 'SINTRO': 0 };
+
+    for (var i = 0; i < data.length; i++) {
+      var item = data[i];
+      totalColab += (item.qtd || 0);
+      var hasBenef = false;
+      for (var b = 0; b < BENEFIT_COLS.length; b++) {
+        var bc = BENEFIT_COLS[b];
+        if (isBenefitPresent(item[bc.key])) {
+          hasBenef = true;
+          if (bc.key === 'valoresAlelo') {
+            var money = parseBRNumber(item[bc.key]);
+            if (money != null) totalAlelo += money;
+          }
+        }
+      }
+      if (hasBenef) comBenef++;
+    }
+
+    /* Benefícios cadastrados = number of benefit categories */
+    var benefCadastrados = BENEFIT_COLS.length;
+
+    /* Count unique benefits that appear at least once per abrangencia type */
+    var abrSeen = {};
+    for (var b2 = 0; b2 < BENEFIT_COLS.length; b2++) {
+      var bc2 = BENEFIT_COLS[b2];
+      var appears = false;
+      for (var i2 = 0; i2 < data.length; i2++) {
+        if (isBenefitPresent(data[i2][bc2.key])) { appears = true; break; }
+      }
+      if (appears) {
+        var a = bc2.abrangencia;
+        if (!abrSeen[a]) abrSeen[a] = 0;
+        abrSeen[a]++;
+      }
+    }
+
+    document.getElementById('kpiContratos').textContent = totalContratos || '—';
+    document.getElementById('kpiColaboradores').textContent = totalColab ? totalColab.toLocaleString('pt-BR') : '—';
+    document.getElementById('kpiBeneficios').textContent = benefCadastrados || '—';
+    document.getElementById('kpiComBenef').textContent = comBenef || '—';
+    document.getElementById('kpiAlelo').textContent = totalAlelo ? formatMoney(totalAlelo) : '—';
+    document.getElementById('kpiAleloSub').textContent = totalAlelo ? 'soma dos valores monetários' : '';
+
+    var abrParts = [];
+    var order = ['TODOS', 'SINTRO/RN', 'SINDLIMP/RN', 'ADM/FRANQUIAS', 'SINTRO'];
+    for (var o = 0; o < order.length; o++) {
+      var k = order[o];
+      if (abrSeen[k]) abrParts.push(k + ': ' + abrSeen[k]);
+    }
+    document.getElementById('kpiAbrang').innerHTML = abrParts.length
+      ? abrParts.map(function(p) { return escapeHtml(p); }).join('<br>')
+      : '—';
+  }
+
+  /* ---------- Render Charts ---------- */
+  function renderBarChart(containerId, items, valueKey, labelKey, colorClass) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    if (!items || items.length === 0) {
+      el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem">Sem dados</div>';
+      return;
+    }
+    var max = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i][valueKey] > max) max = items[i][valueKey];
+    }
+    if (max === 0) max = 1;
+    var html = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var pct = Math.round((it[valueKey] / max) * 100);
+      var label = escapeHtml(it[labelKey]);
+      var val = (typeof it[valueKey] === 'number' && it[valueKey] % 1 !== 0)
+        ? formatMoney(it[valueKey])
+        : (it[valueKey] || 0).toLocaleString('pt-BR');
+      html += '<div class="bar-row">' +
+        '<div class="bar-label" title="' + label + '">' + label + '</div>' +
+        '<div class="bar-track"><div class="bar-fill ' + (colorClass || '') + '" style="width:' + pct + '%"></div></div>' +
+        '<div class="bar-value">' + escapeHtml(String(val)) + '</div>' +
+        '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function renderCharts() {
+    var data = state.data;
+
+    /* Colaboradores por contrato */
+    var colabItems = data.map(function(d) {
+      return { label: d.contrato, value: d.qtd || 0 };
+    }).sort(function(a, b) { return b.value - a.value; });
+    renderBarChart('chartColaboradores', colabItems, 'value', 'label', '');
+
+    /* Contratos por benefício */
+    var benefItems = [];
+    for (var b = 0; b < BENEFIT_COLS.length; b++) {
+      var bc = BENEFIT_COLS[b];
+      var count = 0;
+      for (var i = 0; i < data.length; i++) {
+        if (isBenefitPresent(data[i][bc.key])) count++;
+      }
+      benefItems.push({ label: bc.short, value: count });
+    }
+    benefItems.sort(function(a, b) { return b.value - a.value; });
+    renderBarChart('chartBeneficios', benefItems, 'value', 'label', 'green');
+
+    /* Benefícios por abrangência */
+    var abrMap = {};
+    for (var b2 = 0; b2 < BENEFIT_COLS.length; b2++) {
+      var bc2 = BENEFIT_COLS[b2];
+      var a = bc2.abrangencia;
+      if (!abrMap[a]) abrMap[a] = 0;
+      var appears = false;
+      for (var i2 = 0; i2 < data.length; i2++) {
+        if (isBenefitPresent(data[i2][bc2.key])) { appears = true; break; }
+      }
+      if (appears) abrMap[a]++;
+    }
+    var abrItems = Object.keys(abrMap).map(function(k) {
+      return { label: k, value: abrMap[k] };
+    }).sort(function(a, b) { return b.value - a.value; });
+    renderBarChart('chartAbrangencia', abrItems, 'value', 'label', 'navy');
+
+    /* Valores Alelo por contrato */
+    var aleloItems = [];
+    for (var i3 = 0; i3 < data.length; i3++) {
+      var money = parseBRNumber(data[i3].valoresAlelo);
+      if (money != null && money > 0) {
+        aleloItems.push({ label: data[i3].contrato, value: money });
+      }
+    }
+    aleloItems.sort(function(a, b) { return b.value - a.value; });
+    renderBarChart('chartAlelo', aleloItems, 'value', 'label', 'green');
+
+    /* Comparativo heatmap-like table */
+    renderComparativo(data);
+  }
+
+  function renderComparativo(data) {
+    var el = document.getElementById('chartComparativo');
+    if (!el) return;
+    if (!data.length) {
+      el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem">Sem dados</div>';
+      return;
+    }
+    var html = '<table style="width:100%;border-collapse:collapse;font-size:0.72rem;min-width:700px">';
+    html += '<thead><tr><th style="text-align:left;padding:0.4rem;position:sticky;left:0;background:var(--bg);z-index:1">Contrato</th>';
+    for (var b = 0; b < BENEFIT_COLS.length; b++) {
+      html += '<th style="padding:0.4rem;text-align:center;font-size:0.65rem" title="' +
+        escapeHtml(BENEFIT_COLS[b].label) + '">' + escapeHtml(BENEFIT_COLS[b].short) + '</th>';
+    }
+    html += '</tr></thead><tbody>';
+    for (var i = 0; i < data.length; i++) {
+      var item = data[i];
+      html += '<tr><td style="padding:0.35rem 0.5rem;font-weight:500;position:sticky;left:0;background:var(--card);white-space:nowrap">' +
+        escapeHtml(item.contrato) + '</td>';
+      for (var b2 = 0; b2 < BENEFIT_COLS.length; b2++) {
+        var val = item[BENEFIT_COLS[b2].key];
+        var present = isBenefitPresent(val);
+        var bg = present ? 'rgba(26,122,76,0.18)' : 'transparent';
+        var mark = present ? ( /^x$/i.test(String(val).trim()) ? '●' : '◆' ) : '';
+        html += '<td style="text-align:center;padding:0.35rem;background:' + bg + ';color:var(--green);font-size:0.7rem" title="' +
+          escapeHtml(displayValue(val)) + '">' + mark + '</td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  /* ---------- Render Table ---------- */
+  function renderTableHead() {
+    var tr = document.getElementById('tableHead');
+    var html = '';
+    for (var i = 0; i < TABLE_HEADERS.length; i++) {
+      var h = TABLE_HEADERS[i];
+      var cls = '';
+      if (h.sortable && state.sortKey === h.key) {
+        cls = state.sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc';
+      }
+      html += '<th class="' + cls + '" data-key="' + escapeHtml(h.key) + '"' +
+        (h.sortable ? ' data-sortable="1"' : '') +
+        (h.benefit ? ' title="' + escapeHtml(h.benefit.label + ' — ' + h.benefit.abrangencia) + '"' : '') +
+        '>' + escapeHtml(h.label) + '</th>';
+    }
+    tr.innerHTML = html;
+
+    var ths = tr.querySelectorAll('th[data-sortable]');
+    for (var t = 0; t < ths.length; t++) {
+      ths[t].addEventListener('click', function() {
+        var key = this.getAttribute('data-key');
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = 'asc';
+        }
+        applyFilters();
+        renderTable();
+        renderTableHead();
+      });
+    }
+  }
+
+  function renderTable() {
+    var tbody = document.getElementById('tableBody');
+    var list = state.filtered;
+    document.getElementById('tableCount').textContent =
+      list.length + ' de ' + state.data.length + ' contratos';
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="' + TABLE_HEADERS.length +
+        '" style="text-align:center;padding:2rem;color:var(--text-muted)">Nenhum contrato encontrado</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      html += '<tr data-idx="' + i + '">';
+      html += '<td style="font-weight:600">' + escapeHtml(item.contrato) + '</td>';
+      html += '<td>' + (item.qtd || 0).toLocaleString('pt-BR') + '</td>';
+      for (var b = 0; b < BENEFIT_COLS.length; b++) {
+        var val = item[BENEFIT_COLS[b].key];
+        var disp = displayValue(val);
+        var cls = cellClass(val);
+        var shortDisp = disp.length > 22 ? disp.substring(0, 20) + '…' : disp;
+        html += '<td class="' + cls + '" title="' + escapeHtml(disp) + '">' +
+          escapeHtml(shortDisp) + '</td>';
+      }
+      html += '</tr>';
+    }
+    tbody.innerHTML = html;
+
+    var rows = tbody.querySelectorAll('tr[data-idx]');
+    for (var r = 0; r < rows.length; r++) {
+      rows[r].addEventListener('click', function() {
+        var idx = parseInt(this.getAttribute('data-idx'), 10);
+        openModal(list[idx]);
+      });
+    }
+  }
+
+  /* ---------- Modal ---------- */
+  function openModal(item) {
+    if (!item) return;
+    document.getElementById('modalTitle').textContent = item.contrato;
+    var body = document.getElementById('modalBody');
+    var html = '<div class="modal-meta">';
+    html += '<div class="modal-meta-item"><span>Colaboradores</span><span>' +
+      (item.qtd || 0).toLocaleString('pt-BR') + '</span></div>';
+    var benefCount = 0;
+    for (var b = 0; b < BENEFIT_COLS.length; b++) {
+      if (isBenefitPresent(item[BENEFIT_COLS[b].key])) benefCount++;
+    }
+    html += '<div class="modal-meta-item"><span>Benefícios informados</span><span>' +
+      benefCount + ' / ' + BENEFIT_COLS.length + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="benefit-list">';
+    for (var b2 = 0; b2 < BENEFIT_COLS.length; b2++) {
+      var bc = BENEFIT_COLS[b2];
+      var val = item[bc.key];
+      var present = isBenefitPresent(val);
+      var disp = displayValue(val);
+      html += '<div class="benefit-item' + (present ? '' : ' empty') + '">';
+      html += '<div><div class="b-name">' + escapeHtml(bc.label) + '</div>';
+      html += '<div class="b-abrang">' + escapeHtml(bc.abrangencia) + '</div></div>';
+      html += '<div class="b-val">';
+      if (present) {
+        if (/^x$/i.test(String(val).trim())) {
+          html += '<span class="badge badge-ok">Previsto</span>';
+        } else if (/R\$\s*[\d.,]+/.test(String(val))) {
+          html += '<span class="badge badge-ok">' + escapeHtml(disp) + '</span>';
+        } else {
+          html += '<span class="badge badge-info">' + escapeHtml(disp) + '</span>';
+        }
+      } else {
+        html += '<span style="color:var(--text-muted);font-size:0.75rem">Não informado</span>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div>';
+    body.innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  /* ---------- Status / Footer ---------- */
+  function setStatus(mode) {
+    var ind = document.getElementById('statusIndicator');
+    if (mode === 'syncing') {
+      ind.innerHTML = '<span class="status-dot sync"></span> Sincronizando...';
+    } else if (mode === 'ok') {
+      ind.innerHTML = '<span class="status-dot ok"></span> Conectado';
+    } else if (mode === 'error') {
+      ind.innerHTML = '<span class="status-dot err"></span> Offline / Erro';
+    }
+    updateFooter();
+  }
+
+  function updateFooter() {
+    document.getElementById('statusSync').textContent =
+      state.syncing ? 'Sincronizando...' : (state.connected ? 'Sincronizado' : 'Aguardando');
+    document.getElementById('statusUpdate').textContent =
+      'Última atualização: ' + formatDate(state.lastSync);
+    document.getElementById('statusContratos').textContent =
+      'Contratos: ' + state.data.length;
+    document.getElementById('statusRegistros').textContent =
+      'Registros processados: ' + state.data.length;
+    document.getElementById('statusError').textContent =
+      state.error ? ('Erro: ' + state.error) : '';
+  }
+
+  /* ---------- Filter selects ---------- */
+  function populateFilters() {
+    var selB = document.getElementById('filterBeneficio');
+    var currentB = selB.value;
+    selB.innerHTML = '<option value="">Todos</option>';
+    for (var b = 0; b < BENEFIT_COLS.length; b++) {
+      var opt = document.createElement('option');
+      opt.value = BENEFIT_COLS[b].key;
+      opt.textContent = BENEFIT_COLS[b].label + ' (' + BENEFIT_COLS[b].abrangencia + ')';
+      selB.appendChild(opt);
+    }
+    selB.value = currentB;
+
+    var selA = document.getElementById('filterAbrangencia');
+    var currentA = selA.value;
+    var abrangs = [];
+    for (var b2 = 0; b2 < BENEFIT_COLS.length; b2++) {
+      var a = BENEFIT_COLS[b2].abrangencia;
+      if (a !== '—' && abrangs.indexOf(a) === -1) abrangs.push(a);
+    }
+    selA.innerHTML = '<option value="">Todas</option>';
+    for (var i = 0; i < abrangs.length; i++) {
+      var o = document.createElement('option');
+      o.value = abrangs[i];
+      o.textContent = abrangs[i];
+      selA.appendChild(o);
+    }
+    selA.value = currentA;
+  }
+
+  /* ---------- Full render ---------- */
+  function renderAll() {
+    populateFilters();
+    renderKPIs();
+    renderCharts();
+    renderTableHead();
+    renderTable();
+    updateFooter();
+  }
+
+  /* ---------- Theme ---------- */
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function toggleTheme() {
+    var current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ---------- Init ---------- */
+  function init() {
+    /* Theme */
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+    applyTheme(savedTheme);
+
+    /* Cache first */
+    var cached = loadCache();
+    if (cached && cached.data && cached.data.length) {
+      state.data = cached.data;
+      state.lastSignature = cached.signature;
+      state.lastSync = cached.syncedAt ? new Date(cached.syncedAt) : null;
+      state.connected = true;
+      applyFilters();
+      renderAll();
+      setStatus('ok');
+    }
+
+    /* Event listeners */
+    document.getElementById('btnRefresh').addEventListener('click', function() {
+      syncData(true);
+    });
+    document.getElementById('btnPrint').addEventListener('click', function() {
+      window.print();
+    });
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('searchContrato').addEventListener('input', function() {
+      applyFilters();
+      renderTable();
+    });
+    document.getElementById('filterBeneficio').addEventListener('change', function() {
+      applyFilters();
+      renderTable();
+    });
+    document.getElementById('filterAbrangencia').addEventListener('change', function() {
+      applyFilters();
+      renderTable();
+    });
+    document.getElementById('btnClearFilters').addEventListener('click', function() {
+      document.getElementById('searchContrato').value = '';
+      document.getElementById('filterBeneficio').value = '';
+      document.getElementById('filterAbrangencia').value = '';
+      applyFilters();
+      renderTable();
+    });
+
+    /* Visibility change — resync if > 60s */
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        var elapsed = state.lastSync ? (Date.now() - new Date(state.lastSync).getTime()) : Infinity;
+        if (elapsed > 60000) {
+          syncData(false);
+        }
+      }
+    });
+
+    /* Initial sync */
+    syncData(false);
+
+    /* Auto sync every 5 min */
+    setInterval(function() {
+      syncData(false);
+    }, SYNC_INTERVAL_MS);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  </script>
+</body>
+</html>
